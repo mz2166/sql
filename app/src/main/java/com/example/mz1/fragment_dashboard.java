@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,19 +27,16 @@ public class fragment_dashboard extends Fragment {
     private ArrayList<String> clientList;
     private ArrayAdapter<String> clientAdapter;
 
-
-
     public fragment_dashboard() {
         // Required empty public constructor
     }
 
-
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_dashboard, container, false);
     }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -49,44 +47,57 @@ public class fragment_dashboard extends Fragment {
         buttonSort = view.findViewById(R.id.buttonSort);
         buttonDelete = view.findViewById(R.id.buttonDelete);
 
-        // Sample data — you can later replace this with real data (e.g., from a database)
-        clientList = new ArrayList<>();
-        clientList.add("Client A - $100");
-        clientList.add("Client B - $200");
+        // خذ القائمة من الـ Activity
+        MainActivity mainActivity = (MainActivity) requireActivity();
+        clientList = mainActivity.getClientList();
 
         clientAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, clientList);
         listViewClients.setAdapter(clientAdapter);
 
-        // Add button clicked
-        buttonAdd.setOnClickListener(v -> {
-            // For now, add dummy data — later use a dialog or form
-            clientList.add("New Client - $0");
-            clientAdapter.notifyDataSetChanged();
-            Toast.makeText(getContext(), "Client added", Toast.LENGTH_SHORT).show();
+        // استقبال بيانات العميل من fragment_add
+        getParentFragmentManager().setFragmentResultListener("addClientRequest", this, (requestKey, result) -> {
+            String name = result.getString("clientName");
+            String amount = result.getString("clientAmount");
+            if (name != null && amount != null) {
+                String clientData = name + " - $" + amount;
+                clientList.add(clientData);
+                clientAdapter.notifyDataSetChanged();
+                Toast.makeText(getContext(), "تمت إضافة العميل", Toast.LENGTH_SHORT).show();
+            }
         });
 
-        // Update button clicked
+        // زر الإضافة: يفتح fragment_add
+        buttonAdd.setOnClickListener(v -> {
+            FragmentTransaction transaction = requireActivity()
+                    .getSupportFragmentManager()
+                    .beginTransaction();
+            transaction.replace(R.id.fr, new fragment_add());
+            transaction.addToBackStack(null);
+            transaction.commit();
+        });
+
+        // زر التحديث: يحدث أول عنصر إذا موجود
         buttonUpdate.setOnClickListener(v -> {
             if (!clientList.isEmpty()) {
                 clientList.set(0, "Updated Client - $999");
                 clientAdapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "First client updated", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "تم تحديث أول عميل", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Sort button clicked
+        // زر الفرز
         buttonSort.setOnClickListener(v -> {
             Collections.sort(clientList);
             clientAdapter.notifyDataSetChanged();
-            Toast.makeText(getContext(), "Sorted", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "تم الفرز", Toast.LENGTH_SHORT).show();
         });
 
-        // Delete button clicked
+        // زر الحذف: يحذف أول عنصر إذا موجود
         buttonDelete.setOnClickListener(v -> {
             if (!clientList.isEmpty()) {
-                clientList.remove(0); // remove first client
+                clientList.remove(0);
                 clientAdapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "First client deleted", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "تم حذف أول عميل", Toast.LENGTH_SHORT).show();
             }
         });
     }

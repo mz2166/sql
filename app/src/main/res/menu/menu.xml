@@ -5,27 +5,23 @@
 
     <item android:title="home"
         android:id="@+id/idhome"
-        app:showAsAction="ifRoom"
         android:orderInCategory="100"
         android:icon="@drawable/home"
 
         />
     <item android:title="dashboard"
         android:id="@+id/iddashboard"
-        app:showAsAction="ifRoom"
         android:orderInCategory="200"
         android:icon="@drawable/dashboard"
         />
     <item android:title="add"
         android:id="@+id/idadd"
-        app:showAsAction="ifRoom"
         android:orderInCategory="300"
         android:icon="@drawable/add"
         />
     <item android:title="update"
-        android:id="@+id/idupdate"
-        app:showAsAction="ifRoom"
         android:orderInCategory="400"
         android:icon="@drawable/updated"
+        android:id="@+id/idup"
         />
 </menu>

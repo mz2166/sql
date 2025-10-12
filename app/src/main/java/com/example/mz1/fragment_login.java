@@ -8,6 +8,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -30,7 +31,6 @@ public class fragment_login extends Fragment {
 
 
     public fragment_login() {
-        // Required empty public constructor
     }
 
 
@@ -66,11 +66,11 @@ public class fragment_login extends Fragment {
                 Toast.makeText(getActivity(), "No user found. Please sign up.", Toast.LENGTH_SHORT).show();
             } else if (inputUsername.equals(savedUsername) && inputPassword.equals(savedPassword)) {
                 Toast.makeText(getActivity(), "Login successful!", Toast.LENGTH_SHORT).show();
-
-                // Go to DashboardActivity
-                Intent intent = new Intent(getActivity(), fragment_dashboard.class);
-                startActivity(intent);
-                requireActivity().finish(); // Close current activity
+                fragment_dashboard dash =new fragment_dashboard();
+                FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
+                transaction.replace(R.id.fr,dash);
+                transaction.addToBackStack(null);
+                transaction.commit();
             } else {
                 Toast.makeText(getActivity(), "Invalid username or password.", Toast.LENGTH_SHORT).show();
             }
@@ -98,4 +98,5 @@ public class fragment_login extends Fragment {
             requireActivity().finishAffinity(); // Exits the app
         });
     }
+
 }

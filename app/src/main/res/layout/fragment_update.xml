@@ -30,7 +30,7 @@
             android:id="@+id/clientamount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="client name"
+            android:hint="client amount"
             android:layout_marginTop="30dp">
         </EditText>
 
