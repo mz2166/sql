@@ -48,14 +48,14 @@ public class fragment_add extends Fragment {
                 return;
             }
 
-            // إرسال البيانات للـ fragment_dashboard باستخدام FragmentResult
+
             Bundle result = new Bundle();
             result.putString("clientName", name);
             result.putString("clientAmount", amount);
 
             getParentFragmentManager().setFragmentResult("addClientRequest", result);
 
-            // العودة إلى الفراجمنت السابق (dashboard)
+
             requireActivity().getSupportFragmentManager().popBackStack();
         });
     }

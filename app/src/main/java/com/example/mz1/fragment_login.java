@@ -37,24 +37,24 @@ public class fragment_login extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+
         return inflater.inflate(R.layout.fragment_login, container, false);
     }
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Initialize views
+
         etUsername = view.findViewById(R.id.et_username);
         etPassword = view.findViewById(R.id.et_password);
         btnLogin = view.findViewById(R.id.btn_login);
         btnSignup = view.findViewById(R.id.btn_signup);
         btnExit = view.findViewById(R.id.btn_exit);
 
-        // Get SharedPreferences instance
+
         sharedPreferences = requireActivity().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
 
-        // LOGIN button logic
+
         btnLogin.setOnClickListener(v -> {
             String inputUsername = etUsername.getText().toString().trim();
             String inputPassword = etPassword.getText().toString().trim();
@@ -76,7 +76,7 @@ public class fragment_login extends Fragment {
             }
         });
 
-        // SIGNUP button logic
+
         btnSignup.setOnClickListener(v -> {
             String newUsername = etUsername.getText().toString().trim();
             String newPassword = etPassword.getText().toString().trim();
@@ -93,9 +93,9 @@ public class fragment_login extends Fragment {
             }
         });
 
-        // EXIT button logic
+
         btnExit.setOnClickListener(v -> {
-            requireActivity().finishAffinity(); // Exits the app
+            requireActivity().finishAffinity();
         });
     }
 

@@ -1,5 +1,6 @@
 package com.example.mz1;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -24,12 +25,14 @@ public class fragment_dashboard extends Fragment {
     private ListView listViewClients;
     private Button buttonAdd, buttonUpdate, buttonSort, buttonDelete;
 
-    private ArrayList<String> clientList;
+    private ArrayList<ModelClient> clientList;
     private ArrayAdapter<String> clientAdapter;
+    private DBHelper dbHelper;
 
-    public fragment_dashboard() {
-        // Required empty public constructor
-    }
+    private int selectedPosition = -1;
+    private String currentSort = "amount";
+
+    public fragment_dashboard() {}
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -47,26 +50,22 @@ public class fragment_dashboard extends Fragment {
         buttonSort = view.findViewById(R.id.buttonSort);
         buttonDelete = view.findViewById(R.id.buttonDelete);
 
-        // خذ القائمة من الـ Activity
-        MainActivity mainActivity = (MainActivity) requireActivity();
-        clientList = mainActivity.getClientList();
+        dbHelper = new DBHelper(requireContext());
+        clientList = dbHelper.selectAll();
 
-        clientAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, clientList);
-        listViewClients.setAdapter(clientAdapter);
+        buttonUpdate.setEnabled(false);
+        buttonDelete.setEnabled(false);
 
-        // استقبال بيانات العميل من fragment_add
-        getParentFragmentManager().setFragmentResultListener("addClientRequest", this, (requestKey, result) -> {
-            String name = result.getString("clientName");
-            String amount = result.getString("clientAmount");
-            if (name != null && amount != null) {
-                String clientData = name + " - $" + amount;
-                clientList.add(clientData);
-                clientAdapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "تمت إضافة العميل", Toast.LENGTH_SHORT).show();
-            }
+        updateListView();
+
+
+        listViewClients.setOnItemClickListener((parent, itemView, position, id) -> {
+            selectedPosition = position;
+            buttonUpdate.setEnabled(true);
+            buttonDelete.setEnabled(true);
         });
 
-        // زر الإضافة: يفتح fragment_add
+
         buttonAdd.setOnClickListener(v -> {
             FragmentTransaction transaction = requireActivity()
                     .getSupportFragmentManager()
@@ -76,30 +75,89 @@ public class fragment_dashboard extends Fragment {
             transaction.commit();
         });
 
-        // زر التحديث: يحدث أول عنصر إذا موجود
-        buttonUpdate.setOnClickListener(v -> {
-            if (!clientList.isEmpty()) {
-                clientList.set(0, "Updated Client - $999");
-                clientAdapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "تم تحديث أول عميل", Toast.LENGTH_SHORT).show();
-            }
-        });
 
-        // زر الفرز
-        buttonSort.setOnClickListener(v -> {
-            Collections.sort(clientList);
-            clientAdapter.notifyDataSetChanged();
-            Toast.makeText(getContext(), "تم الفرز", Toast.LENGTH_SHORT).show();
-        });
-
-        // زر الحذف: يحذف أول عنصر إذا موجود
         buttonDelete.setOnClickListener(v -> {
-            if (!clientList.isEmpty()) {
-                clientList.remove(0);
-                clientAdapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "تم حذف أول عميل", Toast.LENGTH_SHORT).show();
+            if (selectedPosition >= 0) {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("Delete Client")
+                        .setMessage("Are you sure you want to delete this client?")
+                        .setPositiveButton("Yes", (dialog, which) -> {
+                            ModelClient client = clientList.get(selectedPosition);
+                            dbHelper.deleteById(client.getId());
+                            clientList.remove(selectedPosition);
+                            selectedPosition = -1;
+                            buttonDelete.setEnabled(false);
+                            buttonUpdate.setEnabled(false);
+                            updateListView();
+                        })
+                        .setNegativeButton("No", null)
+                        .show();
             }
         });
+
+
+        buttonUpdate.setOnClickListener(v -> {
+            if (selectedPosition >= 0) {
+                ModelClient client = clientList.get(selectedPosition);
+                fragment_update updateFragment = new fragment_update();
+                Bundle bundle = new Bundle();
+                bundle.putLong("id", client.getId());
+                updateFragment.setArguments(bundle);
+
+                FragmentTransaction transaction = requireActivity()
+                        .getSupportFragmentManager()
+                        .beginTransaction();
+                transaction.replace(R.id.fr, updateFragment);
+                transaction.addToBackStack(null);
+                transaction.commit();
+            }
+        });
+
+
+        buttonSort.setOnClickListener(v -> {
+            String[] sortOptions = {"Sort by Amount", "Sort by Name"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Sort Options")
+                    .setItems(sortOptions, (dialog, which) -> {
+                        if (which == 0) {
+                            currentSort = "amount";
+                        } else {
+                            currentSort = "name";
+                        }
+                        sortClients();
+                        updateListView();
+                    })
+                    .show();
+        });
+
+
+        getParentFragmentManager().setFragmentResultListener("addClientRequest", this,
+                (requestKey, result) -> {
+                    String name = result.getString("clientName");
+                    int amount = Integer.parseInt(result.getString("clientAmount"));
+                    ModelClient newClient = new ModelClient(name, amount, 0);
+                    dbHelper.insert(newClient);
+                    clientList.add(newClient);
+                    sortClients();
+                    updateListView();
+                });
+    }
+
+    private void sortClients() {
+        if (currentSort.equals("amount")) {
+            Collections.sort(clientList, (c1, c2) -> c2.getamount() - c1.getamount()); // descending
+        } else {
+            Collections.sort(clientList, (c1, c2) -> c1.getName().compareToIgnoreCase(c2.getName()));
+        }
+    }
+
+    private void updateListView() {
+        ArrayList<String> displayList = new ArrayList<>();
+        for (ModelClient client : clientList) {
+            displayList.add(client.getName() + " - $" + client.getamount());
+        }
+        clientAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, displayList);
+        listViewClients.setAdapter(clientAdapter);
     }
 
 }
